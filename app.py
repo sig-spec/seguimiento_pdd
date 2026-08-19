@@ -59,13 +59,45 @@ st.markdown(
       .pill-low {{ background: #FDECEC; color: #A8171A; padding: 2px 9px; border-radius: 12px; font-size: 12px; font-weight: 700; }}
       .pill-mid {{ background: #FFF6E2; color: {GOLD_TEXT}; padding: 2px 9px; border-radius: 12px; font-size: 12px; font-weight: 700; }}
       .pill-high {{ background: #E8F7EF; color: #076B3C; padding: 2px 9px; border-radius: 12px; font-size: 12px; font-weight: 700; }}
+      div[data-testid="stPlotlyChart"] {{
+          background-color: #FFFFFF; border: 1px solid {LINE}; border-radius: 8px;
+          padding: 14px 16px; box-shadow: 0 1px 2px rgba(16,40,64,0.05);
+      }}
+      div[data-testid="stDataFrame"] {{
+          background-color: #FFFFFF; border: 1px solid {LINE}; border-radius: 8px;
+      }}
     </style>
     """,
     unsafe_allow_html=True,
 )
 
 st.markdown('<div class="flagbar"></div>', unsafe_allow_html=True)
-st.caption("Gobernación del Guaviare")
+
+
+def _img_b64(path: str):
+    p = Path(path)
+    if not p.exists():
+        return None
+    import base64
+    return base64.b64encode(p.read_bytes()).decode("ascii")
+
+
+_gob_logo = _img_b64("assets/logo_gobernacion.png")
+_plan_logo = _img_b64("assets/logo_planeacion.png")
+
+if _gob_logo:
+    st.markdown(
+        f"""
+        <div style="position:relative; text-align:center; margin: 4px 0 6px;">
+          <img src="data:image/png;base64,{_gob_logo}" style="height:150px; width:auto;">
+          {f'<img src="data:image/png;base64,{_plan_logo}" style="position:absolute; top:14px; right:0; height:42px; width:auto;">' if _plan_logo else ''}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+else:
+    st.caption("Gobernación del Guaviare")
+
 
 st.markdown(
     '<div class="pps-box">El <strong>Plan Indicativo</strong> es el instrumento de programación '
@@ -206,14 +238,22 @@ df = load_data(DATA_PATH)
 # ---------------------------------------------------------------------------
 def style_fig(fig):
     fig.update_layout(
-        paper_bgcolor=PANEL,
-        plot_bgcolor=PANEL,
-        font=dict(color=INK_DIM, family="Inter, sans-serif"),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font=dict(color=INK, family="Inter, sans-serif", size=13),
         margin=dict(l=10, r=10, t=10, b=10),
-        legend=dict(font=dict(color=INK_DIM)),
+        legend=dict(font=dict(color=INK, size=12)),
     )
-    fig.update_xaxes(gridcolor=LINE, zerolinecolor=LINE)
-    fig.update_yaxes(gridcolor=LINE, zerolinecolor=LINE)
+    fig.update_xaxes(
+        gridcolor=LINE, zerolinecolor=LINE,
+        tickfont=dict(color=INK, size=12),
+        title_font=dict(color=INK, size=12),
+    )
+    fig.update_yaxes(
+        gridcolor=LINE, zerolinecolor=LINE,
+        tickfont=dict(color=INK, size=12),
+        title_font=dict(color=INK, size=12),
+    )
     return fig
 
 
